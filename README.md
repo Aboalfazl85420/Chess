@@ -1,2 +1,2 @@
-# simpel chess game with python
+# chess game with python
 pygame must be installed
