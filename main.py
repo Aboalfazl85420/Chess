@@ -1,0 +1,111 @@
+from pprint import pprint
+import pygame
+from sys import exit
+from board import Board
+
+pygame.init()
+
+SQUARE = 80
+BOARD_PX = SQUARE * 8
+SIDEBAR = 200
+WIDTH, HEIGHT = BOARD_PX + SIDEBAR, BOARD_PX
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Chess")
+icon = pygame.image.load("images/black_king.png").convert_alpha()
+pygame.display.set_icon(icon)
+clock = pygame.time.Clock()
+font = pygame.font.SysFont("arial", 22)
+
+LIGHT = (255, 255, 255)
+DARK = (0, 0, 0)
+SEL = (130, 200, 130, 160)
+HINT = (100, 160, 220, 120)
+LAST = (220, 220, 100, 120)
+
+PIECE_IMG = {}
+for color in ("white", "black"):
+    prefix = "white_" if color == "white" else "black_"
+    for name in ("pawn", "rook", "knight", "bishop", "queen", "king"):
+        path = f"images/{prefix}{name}.png"
+        img = pygame.image.load(path).convert_alpha()
+        PIECE_IMG[(color, name)] = pygame.transform.smoothscale(img, (SQUARE, SQUARE))
+
+board = Board()
+
+
+def draw_board():
+    for r in range(8):
+        for c in range(8):
+            color = LIGHT if (r + c) % 2 == 0 else DARK
+            pygame.draw.rect(screen, color, (c * SQUARE, r * SQUARE, SQUARE, SQUARE))
+
+
+def draw_highlights(surface):
+    overlay = pygame.Surface((SQUARE, SQUARE), pygame.SRCALPHA)
+    if board.last_move:
+        for r, c in board.last_move:
+            overlay.fill(LAST)
+            surface.blit(overlay, (c * SQUARE, r * SQUARE))
+
+    if board.selected:
+        r, c = board.selected
+        overlay.fill(SEL)
+        surface.blit(overlay, (c * SQUARE, r * SQUARE))
+
+    for r, c in board.valid_moves:
+        overlay.fill(HINT)
+        surface.blit(overlay, (c * SQUARE, r * SQUARE))
+
+
+def draw_pieces():
+    for r in range(8):
+        for c in range(8):
+            piece = board.board[r][c]
+            if piece:
+                img = PIECE_IMG[(piece.color, piece.name)]
+                screen.blit(img, (c * SQUARE, r * SQUARE))
+
+
+def draw_sidebar():
+    x = BOARD_PX + 20
+    y = 20
+
+    def write(text, color=(255, 255, 255)):
+        nonlocal y
+        txt = font.render(text, True, color)
+        screen.blit(txt, (x, y))
+        y += 30
+
+    if board.game_state == "checkmate":
+        write("CHECKMATE!", (255, 80, 80))
+        write(f"{board.winner} wins!")
+    elif board.game_state == "stalemate":
+        write("STALEMATE", (200, 200, 80))
+        write("Draw")
+    elif board.is_in_check(board.turn):
+        write("CHECK!", (255, 160, 80))
+
+
+while 1:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            exit()
+
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if board.game_state:
+                continue
+
+            mx, my = event.pos
+            if mx < BOARD_PX and my < BOARD_PX:
+                col, row = mx // SQUARE, my // SQUARE
+
+                if not board.try_move((row, col)):
+                    board.select((row, col))
+
+    draw_board()
+    draw_highlights(screen)
+    draw_pieces()
+    draw_sidebar()
+    pygame.display.update()
+    clock.tick(60)
