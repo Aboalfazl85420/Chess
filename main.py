@@ -16,8 +16,8 @@ pygame.display.set_icon(icon)
 clock = pygame.time.Clock()
 font = pygame.font.SysFont("arial", 22)
 
-LIGHT = (255, 255, 255)
-DARK = (0, 0, 0)
+LIGHT = (222, 184, 135)
+DARK = (101, 67, 33)
 SEL = (130, 200, 130, 160)
 HINT = (100, 160, 220, 120)
 LAST = (220, 220, 100, 120)
@@ -56,14 +56,41 @@ def draw_highlights(surface):
         overlay.fill(HINT)
         surface.blit(overlay, (c * SQUARE, r * SQUARE))
 
+def make_shadow(w, h, alpha):
+    s = pygame.Surface((w, h), pygame.SRCALPHA)
+    pygame.draw.ellipse(s, (0, 0, 0, alpha), (0, 0, w, h))
+    return s
+
+SHADOW_W, SHADOW_H = int(SQUARE * 0.75), int(SQUARE * 0.2)
+SHADOW_NORMAL = make_shadow(SHADOW_W, SHADOW_H, 100)
+SHADOW_LIFTED = make_shadow(int(SHADOW_W * 1.15), int(SHADOW_H * 1.15), 80)
+
+def draw_shadow(x, y, lifted):
+    s = SHADOW_LIFTED if lifted else SHADOW_NORMAL
+    sx = x + (SQUARE - s.get_width()) // 4
+    sy = y + SQUARE - s.get_height() - 8
+    screen.blit(s, (sx, sy))
+
 
 def draw_pieces():
     for r in range(8):
         for c in range(8):
             piece = board.board[r][c]
-            if piece:
-                img = PIECE_IMG[(piece.color, piece.name)]
-                screen.blit(img, (c * SQUARE, r * SQUARE))
+            if not piece:
+                continue
+            lifted = board.selected == (r, c)
+            draw_shadow(c * SQUARE, r * SQUARE, lifted)
+
+    for r in range(8):
+        for c in range(8):
+            piece = board.board[r][c]
+            if not piece:
+                continue
+            lifted = board.selected == (r, c)
+            dx = -6 if lifted else 0
+            dy = -6 if lifted else 0
+            img = PIECE_IMG[(piece.color, piece.name)]
+            screen.blit(img, (c * SQUARE + dx, r * SQUARE + dy))
 
 
 def draw_sidebar():
