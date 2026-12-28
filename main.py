@@ -8,7 +8,8 @@ pygame.init()
 SQUARE = 80
 BOARD_PX = SQUARE * 8
 SIDEBAR = 200
-WIDTH, HEIGHT = BOARD_PX + SIDEBAR, BOARD_PX
+EDGE = 20
+WIDTH, HEIGHT = BOARD_PX + SIDEBAR, BOARD_PX + EDGE
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Chess")
 icon = pygame.image.load("images/black_king.png").convert_alpha()
@@ -30,14 +31,33 @@ for color in ("white", "black"):
         img = pygame.image.load(path).convert_alpha()
         PIECE_IMG[(color, name)] = pygame.transform.smoothscale(img, (SQUARE, SQUARE))
 
+PIECE_SIDE = {}
+for key, img in PIECE_IMG.items():
+    side = img.copy()
+    side.fill((80, 80, 80, 255), special_flags=pygame.BLEND_RGBA_MULT)
+    PIECE_SIDE[key] = side
+
 board = Board()
 
 
 def draw_board():
+    screen.fill((30, 30, 30))
+
     for r in range(8):
         for c in range(8):
             color = LIGHT if (r + c) % 2 == 0 else DARK
-            pygame.draw.rect(screen, color, (c * SQUARE, r * SQUARE, SQUARE, SQUARE))
+            x, y = c * SQUARE, r * SQUARE
+            pygame.draw.rect(screen, color, (x, y, SQUARE, SQUARE))
+
+            shine = [min(v + 35, 255) for v in color]
+            shade = [max(v - 35, 0) for v in color]
+            end = SQUARE - 2
+            pygame.draw.line(screen, shine, (x, y), (x + end, y), 3)
+            pygame.draw.line(screen, shine, (x, y), (x, y + end), 3)
+            pygame.draw.line(screen, shade, (x, y + end), (x + end, y + end), 3)
+            pygame.draw.line(screen, shade, (x + end, y), (x + end, y + end), 3)
+
+    pygame.draw.rect(screen, (60, 38, 18), (0, BOARD_PX, BOARD_PX, EDGE))
 
 
 def draw_highlights(surface):
@@ -87,10 +107,13 @@ def draw_pieces():
             if not piece:
                 continue
             lifted = board.selected == (r, c)
-            dx = -6 if lifted else 0
-            dy = -6 if lifted else 0
-            img = PIECE_IMG[(piece.color, piece.name)]
-            screen.blit(img, (c * SQUARE + dx, r * SQUARE + dy))
+            x = c * SQUARE
+            y = r * SQUARE - (14 if lifted else 6)
+
+            key = (piece.color, piece.name)
+            for depth in range(5, 0, -1):
+                screen.blit(PIECE_SIDE[key], (x + depth, y + depth))
+            screen.blit(PIECE_IMG[key], (x, y))
 
 
 def draw_sidebar():

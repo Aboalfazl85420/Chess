@@ -52,7 +52,6 @@ class Board:
 
         piece = self.board[sr][sc]
 
-        # Kingside castling
         if piece.name == "king" and ec == sc + 2:
 
             rook = self.board[sr][7]
