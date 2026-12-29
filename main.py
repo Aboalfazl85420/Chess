@@ -22,6 +22,7 @@ DARK = (101, 67, 33)
 SEL = (130, 200, 130, 160)
 HINT = (100, 160, 220, 120)
 LAST = (220, 220, 100, 120)
+SIDE = (30, 30, 30)
 
 PIECE_IMG = {}
 for color in ("white", "black"):
@@ -41,7 +42,7 @@ board = Board()
 
 
 def draw_board():
-    screen.fill((30, 30, 30))
+    screen.fill(SIDE)
 
     for r in range(8):
         for c in range(8):
@@ -49,8 +50,8 @@ def draw_board():
             x, y = c * SQUARE, r * SQUARE
             pygame.draw.rect(screen, color, (x, y, SQUARE, SQUARE))
 
-            shine = [min(v + 35, 255) for v in color]
-            shade = [max(v - 35, 0) for v in color]
+            shine = [min(i + 35, 255) for i in color]
+            shade = [max(i - 35, 0) for i in color]
             end = SQUARE - 2
             pygame.draw.line(screen, shine, (x, y), (x + end, y), 3)
             pygame.draw.line(screen, shine, (x, y), (x, y + end), 3)
@@ -98,19 +99,15 @@ def draw_pieces():
             piece = board.board[r][c]
             if not piece:
                 continue
+
             lifted = board.selected == (r, c)
             draw_shadow(c * SQUARE, r * SQUARE, lifted)
 
-    for r in range(8):
-        for c in range(8):
-            piece = board.board[r][c]
-            if not piece:
-                continue
-            lifted = board.selected == (r, c)
             x = c * SQUARE
             y = r * SQUARE - (14 if lifted else 6)
 
             key = (piece.color, piece.name)
+
             for depth in range(5, 0, -1):
                 screen.blit(PIECE_SIDE[key], (x + depth, y + depth))
             screen.blit(PIECE_IMG[key], (x, y))
