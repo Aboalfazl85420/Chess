@@ -1,4 +1,4 @@
-from pieces import *
+from assets.pieces import *
 
 
 class Board:

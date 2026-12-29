@@ -1,7 +1,7 @@
 from pprint import pprint
 import pygame
 from sys import exit
-from board import Board
+from assets.board import Board
 
 pygame.init()
 
@@ -12,7 +12,7 @@ EDGE = 20
 WIDTH, HEIGHT = BOARD_PX + SIDEBAR, BOARD_PX + EDGE
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Chess")
-icon = pygame.image.load("images/black_king.png").convert_alpha()
+icon = pygame.image.load("assets/images/black_king.png").convert_alpha()
 pygame.display.set_icon(icon)
 clock = pygame.time.Clock()
 font = pygame.font.SysFont("arial", 22)
@@ -28,7 +28,7 @@ PIECE_IMG = {}
 for color in ("white", "black"):
     prefix = "white_" if color == "white" else "black_"
     for name in ("pawn", "rook", "knight", "bishop", "queen", "king"):
-        path = f"images/{prefix}{name}.png"
+        path = f"assets/images/{prefix}{name}.png"
         img = pygame.image.load(path).convert_alpha()
         PIECE_IMG[(color, name)] = pygame.transform.smoothscale(img, (SQUARE, SQUARE))
 
