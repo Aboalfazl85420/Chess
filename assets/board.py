@@ -62,6 +62,16 @@ class Board:
             rook.position = (sr, 5)
             rook.has_moved = True
 
+        if piece.name == "king" and ec == sc - 3:
+
+            rook = self.board[sr][7]
+
+            self.board[sr][2] = rook
+            self.board[sr][0] = None
+
+            rook.position = (sr, 2)
+            rook.has_moved = True
+
         self.board[er][ec] = piece
         self.board[sr][sc] = None
 
@@ -148,6 +158,10 @@ class Board:
                 if self.can_castle_king_side(piece.color):
                     legal.append((start[0], 6))
 
+            if piece.name == "king":
+                if self.can_castle_queen_side(piece.color):
+                    legal.append((start[0], 1))
+
         return legal
 
     def has_any_legal_moves(self, color):
@@ -197,6 +211,46 @@ class Board:
             return False
 
         if self.is_attacked((row, 6), enemy):
+            return False
+
+        return True
+
+    def can_castle_queen_side(self, color):
+        row = 7 if color == "white" else 0
+
+        king = self.board[row][4]
+        rook = self.board[row][7]
+
+        enemy = "black" if color == "white" else "white"
+
+        if king is None or rook is None:
+            return False
+
+        if king.name != "king" or rook.name != "rook":
+            return False
+
+        if king.has_moved or rook.has_moved:
+            return False
+
+        if self.board[row][1] is not None:
+            return False
+
+        if self.board[row][2] is not None:
+            return False
+
+        if self.board[row][3] is not None:
+            return False
+
+        if self.is_attacked((row, 4), enemy):
+            return False
+
+        if self.is_attacked((row, 3), enemy):
+            return False
+
+        if self.is_attacked((row, 2), enemy):
+            return False
+
+        if self.is_attacked((row, 1), enemy):
             return False
 
         return True
