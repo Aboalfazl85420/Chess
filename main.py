@@ -40,6 +40,8 @@ for key, img in PIECE_IMG.items():
 
 board = Board()
 
+CHOICES = ["queen", "rook", "bishop", "knight"]
+CHOICE_RECTS = [pygame.Rect(BOARD_PX + 60, 70 + i * 90, SQUARE, SQUARE) for i in range(4)]
 
 def draw_board():
     screen.fill(SIDE)
@@ -123,7 +125,11 @@ def draw_sidebar():
         screen.blit(txt, (x, y))
         y += 30
 
-    if board.game_state == "checkmate":
+    if board.promotion:
+        write("promote")
+        for name, rect in zip(CHOICES, CHOICE_RECTS):
+            screen.blit(PIECE_IMG[board.turn, name], rect)
+    elif board.game_state == "checkmate":
         write("CHECKMATE!", (255, 80, 80))
         write(f"{board.winner} wins!")
     elif board.game_state == "stalemate":
@@ -144,6 +150,14 @@ while 1:
                 continue
 
             mx, my = event.pos
+
+            if board.promotion:
+                for name, rect in zip(CHOICES, CHOICE_RECTS):
+                    if rect.collidepoint(event.pos):
+                        board.promote(name)
+                        break
+                continue
+
             if mx < BOARD_PX and my < BOARD_PX:
                 col, row = mx // SQUARE, my // SQUARE
 

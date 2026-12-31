@@ -11,6 +11,7 @@ class Board:
         self.last_move = None
         self.game_state = None
         self.winner = None
+        self.promotion = None
 
     def create_board(self):
         board = [[None for _ in range(8)] for _ in range(8)]
@@ -66,10 +67,10 @@ class Board:
 
             rook = self.board[sr][7]
 
-            self.board[sr][2] = rook
+            self.board[sr][3] = rook
             self.board[sr][0] = None
 
-            rook.position = (sr, 2)
+            rook.position = (sr, 3)
             rook.has_moved = True
 
         self.board[er][ec] = piece
@@ -80,10 +81,17 @@ class Board:
 
         self.last_move = (start, end)
 
-        self.turn = "black" if self.turn == "white" else "white"
-
         self.selected = None
         self.valid_moves = []
+
+        if piece.name == "pawn" and (er == 0 or er == 7):
+            self.promotion = (er, ec)
+            return
+
+        self.finish_turn()
+
+    def finish_turn(self):
+        self.turn = "black" if self.turn == "white" else "white"
 
         result = self.game_over()
 
@@ -93,6 +101,20 @@ class Board:
 
         elif result == "stalemate":
             self.game_state = "stalemate"
+
+    def promote(self, name):
+        r, c = self.promotion
+        color = self.board[r][c].color
+        classes = {"queen": Queen, "rook": Rook, "bishop": Bishop, "knight": Knight}
+
+        new_piece = classes[name](color, (r, c))
+        new_piece.has_moved = True
+        self.board[r][c] = new_piece
+
+        self.promotion = None
+
+        self.finish_turn()
+
 
     def select(self, pos):
         r, c = pos
@@ -254,3 +276,5 @@ class Board:
             return False
 
         return True
+
+
